@@ -31,6 +31,52 @@ describe("outcomeOf", () => {
     ],
     ["a tool that could not run", { isError: true }, "UNAVAILABLE"],
     [
+      "a view Revit refused to export",
+      {
+        tool: "look_at_view",
+        isError: true,
+        excerpt:
+          '{"errors":[{"code":"IMAGE.EXPORT","kind":"ViewIsATemplate","message":"View 703710 is a view template."}]}',
+      },
+      "QUERY_ERROR",
+    ],
+    [
+      "a look at a view with pixels out of range",
+      {
+        tool: "look_at_view",
+        isError: true,
+        excerpt:
+          "Invalid arguments for tool look_at_view: pixels must be between 32 and 2576, not 3000.",
+      },
+      "INVALID_QUERY",
+    ],
+    [
+      "a look at a view that was cancelled",
+      {
+        tool: "look_at_view",
+        isError: true,
+        excerpt: "The request was cancelled",
+      },
+      "CANCELLED",
+    ],
+    [
+      "a look at an element that is not a view",
+      {
+        tool: "look_at_view",
+        isError: true,
+        excerpt: "Element 1 is not a view or sheet.",
+      },
+      "UNAVAILABLE",
+    ],
+    [
+      "a look at a view that came back as a picture",
+      {
+        tool: "look_at_view",
+        excerpt: '[image]\nView 2705468 in "Project": 2000 × 1414 px.',
+      },
+      "OK",
+    ],
+    [
       "a search without matches",
       { tool: "search_schema", excerpt: 'No matches for "zzzz".' },
       "WEAK_SEARCH",

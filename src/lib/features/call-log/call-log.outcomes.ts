@@ -51,10 +51,22 @@ const scriptOutcome = (line: LogLine): Outcome =>
     )
     .otherwise(() => "UNAVAILABLE");
 
+const lookOutcome = (excerpt: string): Outcome =>
+  excerpt.startsWith('{"errors":')
+    ? "QUERY_ERROR"
+    : excerpt.startsWith("Invalid arguments")
+      ? "INVALID_QUERY"
+      : excerpt.startsWith(CANCELLED)
+        ? "CANCELLED"
+        : "UNAVAILABLE";
+
 export const outcomeOf = (line: LogLine): Outcome =>
   match<LogLine, Outcome>(line)
     .with({ tool: "run_script" }, scriptOutcome)
     .with({ isError: true, tool: "describe_type" }, () => "NOT_FOUND")
+    .with({ isError: true, tool: "look_at_view" }, (l) =>
+      lookOutcome(l.excerpt),
+    )
     .with({ isError: true }, () => "UNAVAILABLE")
     .with({ tool: P.union("query", "mutate") }, (l) => queryOutcome(l.excerpt))
     .with({ tool: "search_schema" }, (l) => searchOutcome(l.excerpt))
