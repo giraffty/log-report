@@ -17,6 +17,7 @@ const RETRIED: readonly Outcome[] = [
   "SCRIPT_ERROR",
   "QUERY_ERROR",
   "LIMIT",
+  "FAILED",
 ];
 
 const fixOf = (failed: AnalyzedCall, later: readonly AnalyzedCall[]): Fix => {
@@ -102,7 +103,7 @@ const searchLoopFlags = (calls: Calls): readonly Flag[] =>
   calls.reduce<Searching>(
     (state, call) =>
       match<string, Searching>(call.line.tool)
-        .with(P.union("query", "run_script"), () => ({
+        .with(P.union("query", "query_script", "run_script"), () => ({
           searches: 0,
           flags: state.flags,
         }))

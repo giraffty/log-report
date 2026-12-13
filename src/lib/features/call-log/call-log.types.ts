@@ -81,6 +81,7 @@ export type Outcome =
   | "WEAK_SEARCH"
   | "SCRIPT_ERROR"
   | "QUERY_ERROR"
+  | "FAILED"
   | "LIMIT"
   | "CANCELLED";
 

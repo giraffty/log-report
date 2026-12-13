@@ -34,6 +34,13 @@ describe("readLog", () => {
     });
   });
 
+  it("reads a query_script line as a script line", () => {
+    expect(readLog(wireScriptLine({ tool: "query_script" }))).toEqual({
+      lines: [scriptAt(1, {}, { tool: "query_script" })],
+      problems: [],
+    });
+  });
+
   it("reads a script line with its queries, its limit, its console and the client", () => {
     const line = wireScriptLine({
       client: { name: "claude-ai", version: "1.2.3" },

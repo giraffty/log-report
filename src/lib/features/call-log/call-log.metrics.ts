@@ -12,7 +12,9 @@ import type {
 const isQuery = (call: AnalyzedCall): boolean => call.line.tool === "query";
 
 const isQuerying = (call: AnalyzedCall): boolean =>
-  isQuery(call) || call.line.tool === "run_script";
+  isQuery(call) ||
+  call.line.tool === "query_script" ||
+  call.line.tool === "run_script";
 
 const describedBeforeQuerying = (calls: Calls): DescribedBeforeQuerying => {
   const firstQuery = calls.findIndex(isQuerying);

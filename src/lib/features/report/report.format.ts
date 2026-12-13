@@ -38,6 +38,7 @@ export const outcomeLabel = (outcome: Outcome): string =>
     .with("WEAK_SEARCH", () => "weak search")
     .with("SCRIPT_ERROR", () => "script error")
     .with("QUERY_ERROR", () => "query error")
+    .with("FAILED", () => "undone")
     .with("LIMIT", () => "limit")
     .with("CANCELLED", () => "cancelled")
     .exhaustive();

@@ -7,6 +7,44 @@ describe("outcomeOf", () => {
   it.each<[string, Parameters<typeof lineAt>[1], Outcome]>([
     ["a query without errors", {}, "OK"],
     [
+      "a query answered done",
+      { excerpt: '{"$type":"done","data":{"title":"House"}}' },
+      "OK",
+    ],
+    [
+      "a query answered partial",
+      {
+        excerpt:
+          '{"$type":"partial","errors":[{"code":"PARAMETER.READ","kind":"ParameterNotFound"}],"data":{"mark":null}}',
+      },
+      "PARTIAL",
+    ],
+    [
+      "a query answered rejected",
+      {
+        excerpt:
+          '{"$type":"rejected","errors":[{"code":"QUERY","kind":"UnknownField"}]}',
+      },
+      "INVALID_QUERY",
+    ],
+    [
+      "a mutation answered done",
+      {
+        tool: "mutate",
+        excerpt: '{"$type":"done","data":{"delete":{"elements":3}}}',
+      },
+      "OK",
+    ],
+    [
+      "a mutation Revit undid",
+      {
+        tool: "mutate",
+        excerpt:
+          '{"$type":"failed","errors":[{"code":"REVIT","kind":"TransactionFailed"}]}',
+      },
+      "FAILED",
+    ],
+    [
       "a query the schema rejects",
       { excerpt: '{"errors":[{"message":"[GIRAFFTY.SCHEMA] no field x"}]' },
       "INVALID_QUERY",
@@ -152,13 +190,24 @@ describe("outcomeOf a script", () => {
       { isError: true, excerpt: "The script engine could not start: x" },
       "UNAVAILABLE",
     ],
+    ["a query_script that returned", {}, { tool: "query_script" }, "OK"],
+    [
+      "a query_script that does not parse",
+      {},
+      {
+        tool: "query_script",
+        isError: true,
+        excerpt: "Syntax error at line 1, column 5: x",
+      },
+      "SCRIPT_ERROR",
+    ],
   ])("%s", (_, script, overrides, outcome) => {
     expect(outcomeOf(scriptAt(1, script, overrides))).toBe(outcome);
   });
 });
 
 describe("isFailed", () => {
-  it("counts invalid queries, unavailable tools, missing types and failed scripts as failed", () => {
+  it("counts invalid queries, unavailable tools, missing types, failed scripts and undone mutations as failed", () => {
     const outcomes: readonly Outcome[] = [
       "OK",
       "PARTIAL",
@@ -169,6 +218,7 @@ describe("isFailed", () => {
       "SCRIPT_ERROR",
       "QUERY_ERROR",
       "LIMIT",
+      "FAILED",
       "CANCELLED",
     ];
     expect(outcomes.filter(isFailed)).toEqual([
@@ -178,6 +228,7 @@ describe("isFailed", () => {
       "SCRIPT_ERROR",
       "QUERY_ERROR",
       "LIMIT",
+      "FAILED",
     ]);
   });
 });

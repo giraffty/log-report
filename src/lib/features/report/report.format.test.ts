@@ -51,6 +51,7 @@ describe("outcomes", () => {
       "SCRIPT_ERROR",
       "QUERY_ERROR",
       "LIMIT",
+      "FAILED",
       "CANCELLED",
     ] as const;
 
@@ -64,6 +65,7 @@ describe("outcomes", () => {
       "script error",
       "query error",
       "limit",
+      "undone",
       "cancelled",
     ]);
     expect(outcomes.map(outcomeTone)).toEqual([
@@ -73,6 +75,7 @@ describe("outcomes", () => {
       "accent",
       "accent",
       "neutral",
+      "accent",
       "accent",
       "accent",
       "accent",

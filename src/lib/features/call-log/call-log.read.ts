@@ -38,8 +38,10 @@ const WireInnerCall = z.discriminatedUnion("isError", [
   }),
 ]);
 
+const SCRIPT_TOOLS = ["query_script", "run_script"] as const;
+
 const WireScriptCall = WireCall.extend({
-  tool: z.literal("run_script"),
+  tool: z.enum(SCRIPT_TOOLS),
   input: z.object({ code: z.string() }),
   scriptHash: z.string(),
   innerCalls: z.array(WireInnerCall),
@@ -47,7 +49,7 @@ const WireScriptCall = WireCall.extend({
   console: z.string(),
 });
 
-const RunScript = z.object({ tool: z.literal("run_script") });
+const RunScript = z.object({ tool: z.enum(SCRIPT_TOOLS) });
 
 const lineOf = (wire: z.infer<typeof WireCall>, script: Script): LogLine => ({
   at: Date.parse(wire.ts),

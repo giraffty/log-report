@@ -9,12 +9,23 @@ const INVALID_QUERY_CODES = [
   "[GIRAFFTY.RT.OPS]",
 ];
 
-const queryOutcome = (excerpt: string): Outcome =>
+const ANSWER_OUTCOMES: readonly (readonly [string, Outcome])[] = [
+  ['{"$type":"done"', "OK"],
+  ['{"$type":"partial"', "PARTIAL"],
+  ['{"$type":"rejected"', "INVALID_QUERY"],
+  ['{"$type":"failed"', "FAILED"],
+];
+
+const olderQueryOutcome = (excerpt: string): Outcome =>
   excerpt.startsWith('{"errors":[]')
     ? "OK"
     : INVALID_QUERY_CODES.some((code) => excerpt.includes(code))
       ? "INVALID_QUERY"
       : "PARTIAL";
+
+const queryOutcome = (excerpt: string): Outcome =>
+  ANSWER_OUTCOMES.find(([start]) => excerpt.startsWith(start))?.[1] ??
+  olderQueryOutcome(excerpt);
 
 const searchOutcome = (excerpt: string): Outcome => {
   const results = excerpt.split("\n");
@@ -62,7 +73,7 @@ const lookOutcome = (excerpt: string): Outcome =>
 
 export const outcomeOf = (line: LogLine): Outcome =>
   match<LogLine, Outcome>(line)
-    .with({ tool: "run_script" }, scriptOutcome)
+    .with({ tool: P.union("query_script", "run_script") }, scriptOutcome)
     .with({ isError: true, tool: "describe_type" }, () => "NOT_FOUND")
     .with({ isError: true, tool: "look_at_view" }, (l) =>
       lookOutcome(l.excerpt),
@@ -81,6 +92,7 @@ export const isFailed = (outcome: Outcome): boolean =>
       "SCRIPT_ERROR",
       "QUERY_ERROR",
       "LIMIT",
+      "FAILED",
       () => true,
     )
     .with("OK", "PARTIAL", "WEAK_SEARCH", "CANCELLED", () => false)
