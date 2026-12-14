@@ -34,6 +34,13 @@ describe("readLog", () => {
     });
   });
 
+  it("reads a mutate_script line as a script line", () => {
+    expect(readLog(wireScriptLine({ tool: "mutate_script" }))).toEqual({
+      lines: [scriptAt(1, {}, { tool: "mutate_script" })],
+      problems: [],
+    });
+  });
+
   it("reads a query_script line as a script line", () => {
     expect(readLog(wireScriptLine({ tool: "query_script" }))).toEqual({
       lines: [scriptAt(1, {}, { tool: "query_script" })],

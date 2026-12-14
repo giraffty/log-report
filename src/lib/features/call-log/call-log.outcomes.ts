@@ -39,6 +39,7 @@ const searchOutcome = (excerpt: string): Outcome => {
 
 const SCRIPT_ERRORS = ["Syntax error", "Run-time error"];
 const QUERY_ERROR = "Query error:";
+const MUTATION_ERROR = "Mutation error:";
 const CANCELLED = "The request was cancelled";
 
 const scriptOutcome = (line: LogLine): Outcome =>
@@ -57,6 +58,10 @@ const scriptOutcome = (line: LogLine): Outcome =>
       () => "QUERY_ERROR",
     )
     .when(
+      (l) => l.excerpt.startsWith(MUTATION_ERROR),
+      () => "FAILED",
+    )
+    .when(
       (l) => l.excerpt.startsWith(CANCELLED),
       () => "CANCELLED",
     )
@@ -73,7 +78,10 @@ const lookOutcome = (excerpt: string): Outcome =>
 
 export const outcomeOf = (line: LogLine): Outcome =>
   match<LogLine, Outcome>(line)
-    .with({ tool: P.union("query_script", "run_script") }, scriptOutcome)
+    .with(
+      { tool: P.union("query_script", "mutate_script", "run_script") },
+      scriptOutcome,
+    )
     .with({ isError: true, tool: "describe_type" }, () => "NOT_FOUND")
     .with({ isError: true, tool: "look_at_view" }, (l) =>
       lookOutcome(l.excerpt),

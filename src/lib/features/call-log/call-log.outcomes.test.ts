@@ -191,6 +191,17 @@ describe("outcomeOf a script", () => {
       "UNAVAILABLE",
     ],
     ["a query_script that returned", {}, { tool: "query_script" }, "OK"],
+    ["a mutate_script that returned", {}, { tool: "mutate_script" }, "OK"],
+    [
+      "a mutate_script whose change Revit undid",
+      {},
+      {
+        tool: "mutate_script",
+        isError: true,
+        excerpt: "Mutation error: Revit answered failed: []",
+      },
+      "FAILED",
+    ],
     [
       "a query_script that does not parse",
       {},

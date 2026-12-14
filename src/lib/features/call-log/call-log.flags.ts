@@ -103,10 +103,13 @@ const searchLoopFlags = (calls: Calls): readonly Flag[] =>
   calls.reduce<Searching>(
     (state, call) =>
       match<string, Searching>(call.line.tool)
-        .with(P.union("query", "query_script", "run_script"), () => ({
-          searches: 0,
-          flags: state.flags,
-        }))
+        .with(
+          P.union("query", "query_script", "mutate_script", "run_script"),
+          () => ({
+            searches: 0,
+            flags: state.flags,
+          }),
+        )
         .with("search_schema", () => afterSearch(state, call.line.seq))
         .otherwise(() => state),
     { searches: 0, flags: [] },

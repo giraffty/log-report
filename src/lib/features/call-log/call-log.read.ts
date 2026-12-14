@@ -38,7 +38,7 @@ const WireInnerCall = z.discriminatedUnion("isError", [
   }),
 ]);
 
-const SCRIPT_TOOLS = ["query_script", "run_script"] as const;
+const SCRIPT_TOOLS = ["query_script", "mutate_script", "run_script"] as const;
 
 const WireScriptCall = WireCall.extend({
   tool: z.enum(SCRIPT_TOOLS),
